@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organization Officer Homepage | TransparaTech</title>
+  <link rel="stylesheet" href="organization_officer_homepage.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>TT</h2>
+      <p>PUP</p>
+    </div>
+
+    <div class="sidebar-buttons">
+      <button class="sidebar-btn active" data-tab="documents" title="My Documents">
+        📁 <span class="btn-text">My Documents</span>
+      </button>
+      <button class="sidebar-btn" data-tab="upload" title="Upload">
+        ⬆️ <span class="btn-text">Upload</span>
+      </button>
+      <button class="sidebar-btn" data-tab="activity" title="Activity">
+        📊 <span class="btn-text">Activity</span>
+      </button>
+    </div>
+
+    <footer class="sidebar-footer">
+      <p>© TransparaTech</p>
+    </footer>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="topbar">
+      <h1>Organization Officer Dashboard</h1>
+      <div class="user-profile">
+        <img src="profile.jpg" alt="Profile" class="avatar" id="profileBtn">
+        <span class="user-name">Juan Dela Cruz</span>
+
+        <!-- Dropdown -->
+        <div class="dropdown-menu" id="dropdownMenu">
+          <div class="dropdown-info">
+            <img src="profile.jpg" alt="Profile" class="dropdown-avatar">
+            <div>
+              <strong>Juan Dela Cruz</strong>
+              <p>Organization Officer</p>
+            </div>
+          </div>
+          <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- My Documents -->
+    <section class="tab-content active" id="documents">
+      <h2>My Documents</h2>
+      <div class="document-grid">
+        <div class="document-card">
+          <h3>Organization Report Q1</h3>
+          <p>Submitted: Jan 12, 2025</p>
+          <div class="doc-actions">
+            <button class="view-btn">View</button>
+            <button class="download-btn">Download</button>
+          </div>
+        </div>
+        <div class="document-card">
+          <h3>Financial Statement</h3>
+          <p>Submitted: Feb 4, 2025</p>
+          <div class="doc-actions">
+            <button class="view-btn">View</button>
+            <button class="download-btn">Download</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upload -->
+    <section class="tab-content" id="upload">
+      <h2>Upload New Document</h2>
+      <form class="upload-form">
+        <label for="docTitle">Document Title</label>
+        <input type="text" id="docTitle" placeholder="Enter document title" required>
+
+        <label for="docType">Document Type</label>
+        <select id="docType">
+          <option>Financial Report</option>
+          <option>Activity Proposal</option>
+          <option>Minutes of Meeting</option>
+        </select>
+
+        <label for="fileUpload">Upload File</label>
+        <input type="file" id="fileUpload" accept=".pdf,.docx,.xlsx" required>
+
+        <button type="submit" class="submit-btn">Upload Document</button>
+      </form>
+    </section>
+
+    <!-- Activity -->
+    <section class="tab-content" id="activity">
+      <h2>Recent Activity</h2>
+      <ul class="activity-list">
+        <li>✅ Uploaded <strong>Organization Report Q1</strong> — Jan 12, 2025</li>
+        <li>📥 Downloaded <strong>Financial Statement</strong> — Feb 10, 2025</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    // Sidebar tab switching
+    const sideButtons = document.querySelectorAll(".sidebar-btn");
+    const contents = document.querySelectorAll(".tab-content");
+    sideButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        sideButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.getAttribute("data-tab");
+        contents.forEach(c => {
+          c.classList.remove("active");
+          if (c.id === target) c.classList.add("active");
+        });
+      });
+    });
+
+    // Profile dropdown
+    const profileBtn = document.getElementById("profileBtn");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+    profileBtn.addEventListener("click", () => dropdownMenu.classList.toggle("show"));
+    document.addEventListener("click", (e) => {
+      if (!profileBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+        dropdownMenu.classList.remove("show");
+      }
+    });
+
+    // Logout redirect
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      window.location.href = "login.html";
+    });
+  </script>
+
+</body>
+</html>

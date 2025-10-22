@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TransparaTech Superadmin Dashboard</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/a2d5df66d0.js" crossorigin="anonymous" defer></script>
+
+  <style>
+    /* ========== BASE ========== */
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{background:#f4f6fc;color:#222;height:100vh;overflow:hidden}
+    .dashboard-container{display:flex;height:100vh;overflow:hidden}
+
+    /* ========== SIDEBAR ========== */
+    .sidebar{
+      width:240px;background:#1A237E;color:#fff;display:flex;flex-direction:column;transition:width .25s ease;position:relative;overflow:hidden;
+    }
+    .sidebar.collapsed{width:80px}
+    .sidebar-header{display:flex;justify-content:space-between;align-items:center;padding:18px 16px;gap:8px}
+    .brand-group{display:flex;flex-direction:column;align-items:flex-start}
+    .brand{font-size:1.15rem;font-weight:700}
+    .subtext{font-size:.78rem;opacity:.85}
+
+    .sidebar-menu{display:flex;flex-direction:column;margin-top:10px;padding-bottom:8px}
+    .menu-item{
+      background:none;border:0;color:#e0e0e0;padding:12px 18px;text-align:left;display:flex;align-items:center;gap:12px;font-size:.96rem;cursor:pointer;transition:background .18s;
+    }
+    .menu-item i{min-width:22px;text-align:center;font-size:1.12rem}
+    .menu-item span{white-space:nowrap}
+    .menu-item:hover,.menu-item.active{background:#283593;color:#fff}
+    .sidebar-footer{margin-top:auto;text-align:center;padding:14px;font-size:.78rem;opacity:.85}
+
+    /* hide texts in collapsed state (but allow tooltip) */
+    .sidebar.collapsed .brand-group,
+    .sidebar.collapsed .menu-item span,
+    .sidebar.collapsed .sidebar-footer{
+      opacity:0;visibility:hidden;transition:opacity .18s, visibility .18s;
+    }
+    /* show when expanded-on-hover (temporary) */
+    .sidebar.collapsed.expanded-on-hover{width:240px}
+    .sidebar.collapsed.expanded-on-hover .brand-group,
+    .sidebar.collapsed.expanded-on-hover .menu-item span,
+    .sidebar.collapsed.expanded-on-hover .sidebar-footer{
+      opacity:1;visibility:visible;
+    }
+
+    /* collapse button */
+    .collapse-btn{background:transparent;border:0;color:#fff;cursor:pointer;font-size:1rem;padding:6px;display:inline-flex;align-items:center;justify-content:center;opacity:.9}
+    .collapse-btn i{transition:transform .22s ease}
+    .sidebar.collapsed .collapse-btn i{transform:rotate(180deg)}
+    .collapse-btn:focus{outline:2px solid rgba(255,255,255,.12);border-radius:6px}
+
+    /* tooltips for collapsed sidebar */
+    .tooltip{
+      position:fixed;pointer-events:none;padding:6px 10px;border-radius:6px;background:#222;color:#fff;font-size:.82rem;white-space:nowrap;z-index:9999;transform:translateY(-50%);opacity:0;transition:opacity .12s;
+    }
+
+    /* icons hover micro animation */
+    .menu-item i{transition:transform .16s}
+    .menu-item:hover i{transform:scale(1.07)}
+
+    /* ========== MAIN ========== */
+    .main-content{flex:1;display:flex;flex-direction:column;overflow:auto}
+    .topbar{background:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.05);position:sticky;top:0;z-index:40}
+    .left-actions{flex:1}
+    .center-actions{flex:2;display:flex;justify-content:center}
+    .right-actions{flex:1;display:flex;justify-content:flex-end;align-items:center;gap:18px}
+    .page-title{font-size:1.05rem}
+    .search-bar{width:60%;padding:8px 12px;border-radius:8px;border:1px solid #ddd;font-size:.94rem}
+
+    /* topbar icons/dropdowns */
+    .icon-btn{background:none;border:0;cursor:pointer;color:#333;font-size:1.15rem;position:relative}
+    .notif-dropdown{position:absolute;top:36px;right:0;background:#fff;width:260px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.08);padding:10px;font-size:.9rem;display:none}
+    .notif-dropdown.show{display:block}
+    .account{position:relative}
+    .profile-img{border-radius:50%;width:40px;height:40px;cursor:pointer}
+    .account-dropdown{position:absolute;top:52px;right:0;background:#fff;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.08);padding:10px 14px;width:200px;display:none}
+    .account-dropdown.show{display:block}
+    .btn-logout{background:#FFC107;border:0;color:#000;padding:8px 12px;border-radius:6px;width:100%;font-weight:600;cursor:pointer}
+
+    /* ========== CONTENT SECTIONS ========== */
+    .section{padding:20px 28px}
+    .section.hidden{display:none}
+
+    /* cards/tables */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-bottom:20px}
+    .stat-card{background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.04);text-align:center}
+    .stat-card h3{color:#1A237E;margin-bottom:8px;font-size:.95rem}
+    .posts-container{background:#fff;border-radius:10px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+
+    .styled-table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+    .styled-table th,.styled-table td{padding:10px 14px;text-align:left;font-size:.92rem}
+    .styled-table th{background:#E8EAF6;cursor:pointer}
+    .styled-table tr:nth-child(even){background:#f8f9ff}
+
+    .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+
+    .btn-primary{background:#FFC107;border:0;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:120}
+    .modal-backdrop.show{display:flex}
+    .modal{background:#fff;border-radius:10px;padding:18px;max-width:520px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+    .modal h3{margin-bottom:12px}
+    .form-row{display:flex;gap:10px;margin-bottom:10px}
+    .form-row input,.form-row select{flex:1;padding:8px 10px;border-radius:6px;border:1px solid #ccc}
+    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+    /* responsive */
+    @media (max-width:900px){ .search-bar{width:100%} .sidebar{position:relative;z-index:100} }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-group">
+          <h2 class="brand">TransparaTech</h2>
+          <p class="subtext">PUP Sta. Maria</p>
+        </div>
+        <button id="collapseBtn" class="collapse-btn" aria-expanded="false" aria-label="Toggle sidebar">
+          <i class="fa-solid fa-angle-right"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-menu">
+        <button class="menu-item active" data-section="dashboard"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></button>
+        <button class="menu-item" data-section="users"><i class="fa-solid fa-users"></i><span>Users</span></button>
+        <button class="menu-item" data-section="documents"><i class="fa-solid fa-file-alt"></i><span>Documents</span></button>
+        <button class="menu-item" data-section="organizations"><i class="fa-solid fa-building"></i><span>Organizations</span></button>
+      </nav>
+
+      <div class="sidebar-footer"><p class="watermark">© TransparaTech</p></div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="left-actions"><h1 class="page-title">Dashboard</h1></div>
+
+        <div class="center-actions">
+          <input type="text" id="globalSearch" placeholder="Search current section..." class="search-bar" />
+        </div>
+
+        <div class="right-actions">
+          <div class="notification">
+            <button id="notifBtn" class="icon-btn" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-bell"></i></button>
+            <div class="notif-dropdown" id="notifDropdown">
+              <h4 style="margin-bottom:8px">Recent Activity</h4>
+              <ul id="notifList" style="list-style:none;padding-left:0;font-size:.92rem">
+                <li style="padding:6px 0;border-bottom:1px solid #f0f0f0">New document submitted - Student Council</li>
+                <li style="padding:6px 0;border-bottom:1px solid #f0f0f0">User account created - Finance</li>
+                <li style="padding:6px 0">Document approved - Academic Affairs</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="account">
+            <img src="https://via.placeholder.com/40" alt="Profile" class="profile-img" id="profileBtn" />
+            <div class="account-dropdown" id="accountDropdown">
+              <p style="margin-bottom:6px"><strong>Super Admin</strong></p>
+              <p style="margin-bottom:10px;color:#666;font-size:.9rem">admin@transparatech.ph</p>
+              <button id="logoutBtn" class="btn-logout">Logout</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section id="dashboardSection" class="section">
+        <div class="stats-grid">
+          <div class="stat-card"><h3>Total Users</h3><p>1,284</p></div>
+          <div class="stat-card"><h3>Total Documents</h3><p>3,847</p></div>
+          <div class="stat-card"><h3>Pending Reviews</h3><p>47</p></div>
+        </div>
+
+        <div class="posts-container">
+          <h2 style="margin-bottom:8px">Organization Posts</h2>
+          <div class="post-card"><h3>Finance Department</h3><p>Quarterly report has been submitted and approved.</p></div>
+          <div class="post-card" style="margin-top:10px"><h3>Student Council</h3><p>Upcoming Intramural Events proposal submitted.</p></div>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section id="usersSection" class="section hidden">
+        <div class="section-header">
+          <h2>Users Management</h2>
+          <div>
+            <button id="addUserBtn" class="btn-primary">Add New User</button>
+          </div>
+        </div>
+
+        <input type="text" id="userSearch" placeholder="Search users..." class="search-bar" style="margin-bottom:12px;width:40%" />
+
+        <table id="usersTable" class="styled-table" style="margin-top:10px">
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Organization</th><th>Role</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Juan Dela Cruz</td><td>juan@pup.edu.ph</td><td>Student Council</td><td>President</td><td>Active</td></tr>
+            <tr><td>Maria Santos</td><td>maria@pup.edu.ph</td><td>Finance Department</td><td>Treasurer</td><td>Active</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- DOCUMENTS -->
+      <section id="documentsSection" class="section hidden">
+        <div class="section-header">
+          <h2>Documents Management</h2>
+          <div class="filters" style="display:flex;gap:8px;align-items:center">
+            <select id="sortDropdown">
+              <option value="date">Sort by Date</option>
+              <option value="alpha">Sort Alphabetically</option>
+            </select>
+            <select id="fileTypeDropdown">
+              <option value="all">All Types</option>
+              <option value="report">Reports</option>
+              <option value="proposal">Proposals</option>
+            </select>
+          </div>
+        </div>
+
+        <input type="text" id="docSearch" placeholder="Search documents..." class="search-bar" style="margin-bottom:12px;width:40%" />
+
+        <table id="docsTable" class="styled-table">
+          <thead><tr><th>Title</th><th>Uploader</th><th>Organization</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Budget Report Q1</td><td>Maria Santos</td><td>Finance</td><td>Report</td><td>Approved</td></tr>
+            <tr><td>Event Proposal</td><td>Juan Dela Cruz</td><td>Student Council</td><td>Proposal</td><td>Pending</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ORGANIZATIONS -->
+      <section id="organizationsSection" class="section hidden">
+        <div class="section-header">
+          <h2>Organization Management</h2>
+          <div>
+            <button id="addOrgBtn" class="btn-primary">Add Organization</button>
+          </div>
+        </div>
+
+        <table id="orgTable" class="styled-table">
+          <thead><tr><th>Name</th><th>Head</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>ISITE</td><td>Levie Jean Panesa</td><td>Active</td></tr>
+            <tr><td>Student Council</td><td>Roxanne Reyes</td><<td>Active</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- tooltip element -->
+  <div id="tooltip" class="tooltip" style="display:none"></div>
+
+  <!-- modals -->
+  <div id="modalBackdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Modal</h3>
+      <div id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    /*********************
+     * Sidebar Behavior
+     *********************/
+    (function(){
+      const sidebar = document.getElementById('sidebar');
+      const collapseBtn = document.getElementById('collapseBtn');
+      const tooltip = document.getElementById('tooltip');
+      const MENU_ITEMS = Array.from(document.querySelectorAll('.menu-item'));
+
+      // initialize collapsed state from localStorage
+      const stored = localStorage.getItem('tt_sidebar_collapsed');
+      if (stored === 'true') sidebar.classList.add('collapsed');
+
+      // update aria
+      const setAria = () => collapseBtn.setAttribute('aria-expanded', (!sidebar.classList.contains('collapsed')).toString());
+      setAria();
+
+      // click toggles collapse
+      collapseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nowCollapsed = sidebar.classList.toggle('collapsed');
+        sidebar.classList.remove('expanded-on-hover');
+        setAria();
+        // update icon
+        const icon = collapseBtn.querySelector('i');
+        if (icon) {
+          if (nowCollapsed) { icon.classList.remove('fa-angle-left'); icon.classList.add('fa-angle-right'); }
+          else { icon.classList.remove('fa-angle-right'); icon.classList.add('fa-angle-left'); }
+        }
+        // persist
+        localStorage.setItem('tt_sidebar_collapsed', nowCollapsed ? 'true' : 'false');
+      });
+
+      // hover: temporary expand while collapsed (Canva-like)
+      sidebar.addEventListener('mouseenter', () => {
+        if (sidebar.classList.contains('collapsed')) sidebar.classList.add('expanded-on-hover');
+      });
+      sidebar.addEventListener('mouseleave', () => {
+        if (sidebar.classList.contains('collapsed')) sidebar.classList.remove('expanded-on-hover');
+      });
+
+      // tooltip handling when collapsed: show label next to pointer
+      MENU_ITEMS.forEach(btn => {
+        btn.addEventListener('mouseenter', (ev) => {
+          const tooltipText = btn.dataset.tooltip || btn.textContent.trim();
+          if (!sidebar.classList.contains('collapsed')) return;
+          tooltip.style.display = 'block';
+          tooltip.textContent = tooltipText;
+          // position next to button
+          const rect = btn.getBoundingClientRect();
+          tooltip.style.left = (rect.right + 12) + 'px';
+          tooltip.style.top = (rect.top + rect.height/2) + 'px';
+          tooltip.style.opacity = '1';
+        });
+        btn.addEventListener('mouseleave', () => {
+          tooltip.style.opacity = '0';
+          tooltip.style.display = 'none';
+        });
+      });
+
+      // keyboard accessible toggle
+      collapseBtn.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); collapseBtn.click(); }
+      });
+    })();
+
+    /*********************
+     * Navigation / Sections
+     *********************/
+    (function(){
+      const menuItems = Array.from(document.querySelectorAll('.menu-item'));
+      const sections = Array.from(document.querySelectorAll('.section'));
+      const pageTitle = document.querySelector('.page-title');
+
+      function showSection(key) {
+        const targetId = key + 'Section';
+        sections.forEach(sec => {
+          if (sec.id === targetId) sec.classList.remove('hidden'); else sec.classList.add('hidden');
+        });
+        menuItems.forEach(mi => mi.classList.toggle('active', mi.dataset.section === key));
+        // set title
+        const activeBtn = menuItems.find(b => b.dataset.section === key);
+        pageTitle.textContent = activeBtn?.querySelector('span')?.textContent?.trim() || key;
+        // clear global search input when switching (optional)
+        document.getElementById('globalSearch').value = '';
+      }
+
+      // attach listeners
+      menuItems.forEach(btn => {
+        btn.addEventListener('click', () => showSection(btn.dataset.section));
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
+        });
+      });
+
+      // initial: read hash or show dashboard
+      const hash = location.hash.replace('#','');
+      const start = menuItems.some(m=>m.dataset.section === hash) ? hash : 'dashboard';
+      showSection(start);
+    })();
+
+    /*********************
+     * Topbar dropdowns
+     *********************/
+    (function(){
+      const notifBtn = document.getElementById('notifBtn');
+      const notifDropdown = document.getElementById('notifDropdown');
+      const profileBtn = document.getElementById('profileBtn');
+      const accountDropdown = document.getElementById('accountDropdown');
+
+      notifBtn.addEventListener('click', (e) => { e.stopPropagation(); notifDropdown.classList.toggle('show'); notifBtn.setAttribute('aria-expanded', notifDropdown.classList.contains('show')) });
+      profileBtn.addEventListener('click', (e) => { e.stopPropagation(); accountDropdown.classList.toggle('show'); });
+
+      // close on outside click
+      document.addEventListener('click', () => { notifDropdown.classList.remove('show'); accountDropdown.classList.remove('show'); });
+
+      // stopPropagation to keep open when clicking inside
+      notifDropdown.addEventListener('click', e => e.stopPropagation());
+      accountDropdown.addEventListener('click', e => e.stopPropagation());
+    })();
+
+    /*********************
+     * Logout
+     *********************/
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      alert('Logged out successfully!');
+      location.reload();
+    });
+
+    /*********************
+     * Search - globalSearch behavior:
+     * if Users visible -> filter users table
+     * if Documents visible -> filter docs table
+     * if Dashboard -> filter posts by text
+     *********************/
+    (function(){
+      const global = document.getElementById('globalSearch');
+      global.addEventListener('input', () => {
+        const val = global.value.trim().toLowerCase();
+        // which section visible?
+        const visible = document.querySelector('.section:not(.hidden)');
+        if (!visible) return;
+        if (visible.id === 'usersSection') filterTable('usersTable', val);
+        else if (visible.id === 'documentsSection') filterTable('docsTable', val);
+        else if (visible.id === 'organizationsSection') filterTable('orgTable', val);
+        else if (visible.id === 'dashboardSection') filterPosts(val);
+      });
+
+      function filterTable(tableId, filter) {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+        const rows = table.querySelectorAll('tbody tr');
+        rows.forEach(r => r.style.display = r.textContent.toLowerCase().includes(filter) ? '' : 'none');
+      }
+      function filterPosts(filter) {
+        const posts = Array.from(document.querySelectorAll('.posts-container .post-card'));
+        posts.forEach(p => p.style.display = p.textContent.toLowerCase().includes(filter) ? '' : 'none');
+      }
+    })();
+
+    /*********************
+     * Section-specific search helpers
+     *********************/
+    (function(){
+      const setupSearch = (inputId, tableId) => {
+        const input = document.getElementById(inputId);
+        const table = document.getElementById(tableId);
+        if (!input || !table) return;
+        input.addEventListener('input', () => {
+          const filter = input.value.toLowerCase();
+          Array.from(table.querySelectorAll('tbody tr')).forEach(r => r.style.display = r.textContent.toLowerCase().includes(filter) ? '' : 'none');
+        });
+      };
+      setupSearch('userSearch','usersTable');
+      setupSearch('docSearch','docsTable');
+    })();
+
+    /*********************
+     * Sorting / Filtering for Documents
+     *********************/
+    (function(){
+      const sortDropdown = document.getElementById('sortDropdown');
+      const fileTypeDropdown = document.getElementById('fileTypeDropdown');
+
+      function sortDocs(mode){
+        const table = document.getElementById('docsTable');
+        if(!table) return;
+        const rows = Array.from(table.querySelectorAll('tbody tr'));
+        if(mode === 'alpha') rows.sort((a,b)=> a.children[0].textContent.localeCompare(b.children[0].textContent));
+        else rows.sort((a,b)=> 0 ); // keep as-is for 'date' in demo
+        table.querySelector('tbody').append(...rows);
+      }
+
+      function filterDocs(type){
+        const rows = document.querySelectorAll('#docsTable tbody tr');
+        rows.forEach(row => {
+          const rowType = row.children[3].textContent.toLowerCase();
+          row.style.display = (type === 'all' || rowType.includes(type)) ? '' : 'none';
+        });
+      }
+
+      sortDropdown.addEventListener('change', ()=> sortDocs(sortDropdown.value));
+      fileTypeDropdown.addEventListener('change', ()=> filterDocs(fileTypeDropdown.value));
+    })();
+
+    /*********************
+     * Sorting columns (users & docs & orgs) by clicking headers
+     *********************/
+    (function(){
+      function attachSorting(tableId){
+        const table = document.getElementById(tableId);
+        if(!table) return;
+        const headers = table.querySelectorAll('th');
+        headers.forEach((header, idx) => {
+          header.style.cursor = 'pointer';
+          header.addEventListener('click', () => {
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+            const asc = header.classList.toggle('asc');
+            headers.forEach(h => { if(h!==header) h.classList.remove('asc','desc') });
+            header.classList.toggle('desc', !asc);
+            rows.sort((a,b) => {
+              const aText = a.children[idx].textContent.trim().toLowerCase();
+              const bText = b.children[idx].textContent.trim().toLowerCase();
+              return asc ? aText.localeCompare(bText) : bText.localeCompare(aText);
+            });
+            table.querySelector('tbody').append(...rows);
+          });
+        });
+      }
+      attachSorting('usersTable');
+      attachSorting('docsTable');
+      attachSorting('orgTable');
+    })();
+
+    /*********************
+     * Add User Modal (functional)
+     *********************/
+    (function(){
+      const addUserBtn = document.getElementById('addUserBtn');
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalActions = document.getElementById('modalActions');
+
+      function openAddUser(){
+        modalTitle.textContent = 'Add New User';
+        modalBody.innerHTML = `
+          <div class="form-row"><input id="newUserName" placeholder="Full name" /></div>
+          <div class="form-row"><input id="newUserEmail" placeholder="Email" /></div>
+          <div class="form-row"><input id="newUserOrg" placeholder="Organization" /></div>
+          <div class="form-row"><input id="newUserRole" placeholder="Role" /></div>
+        `;
+        modalActions.innerHTML = `
+          <button id="cancelModal" class="btn-primary" style="background:#ddd;color:#111">Cancel</button>
+          <button id="saveUser" class="btn-primary">Add User</button>
+        `;
+        modalBackdrop.classList.add('show'); modalBackdrop.setAttribute('aria-hidden','false');
+
+        document.getElementById('cancelModal').addEventListener('click', closeModal);
+        document.getElementById('saveUser').addEventListener('click', () => {
+          const name = document.getElementById('newUserName').value.trim();
+          const email = document.getElementById('newUserEmail').value.trim();
+          const org = document.getElementById('newUserOrg').value.trim();
+          const role = document.getElementById('newUserRole').value.trim();
+          if(!name || !email){ alert('Name and email are required'); return; }
+          const tbody = document.querySelector('#usersTable tbody');
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${escapeHtml(name)}</td><td>${escapeHtml(email)}</td><td>${escapeHtml(org||'—')}</td><td>${escapeHtml(role||'Member')}</td><td>Active</td>`;
+          tbody.prepend(tr);
+          closeModal();
+          // if currently not on users section, switch
+          document.querySelectorAll('.menu-item').forEach(mi => { if(mi.dataset.section==='users') mi.click(); });
+        });
+      }
+
+      function closeModal(){
+        modalBackdrop.classList.remove('show'); modalBackdrop.setAttribute('aria-hidden','true');
+      }
+
+      addUserBtn && addUserBtn.addEventListener('click', openAddUser);
+      modalBackdrop.addEventListener('click', (e) => { if(e.target === modalBackdrop) closeModal(); });
+
+      // small helper to avoid injection
+      function escapeHtml(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+    })();
+
+    /*********************
+     * Add Organization Modal (functional)
+     *********************/
+    (function(){
+      const addOrgBtn = document.getElementById('addOrgBtn');
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalActions = document.getElementById('modalActions');
+
+      function openAddOrg(){
+        modalTitle.textContent = 'Add Organization';
+        modalBody.innerHTML = `
+          <div class="form-row"><input id="newOrgName" placeholder="Organization name" /></div>
+          <div class="form-row"><input id="newOrgHead" placeholder="Head (person)" /></div>
+          <div class="form-row"><input id="newOrgMembers" type="number" min="0" placeholder="Member count" /></div>
+        `;
+        modalActions.innerHTML = `
+          <button id="cancelModalOrg" class="btn-primary" style="background:#ddd;color:#111">Cancel</button>
+          <button id="saveOrg" class="btn-primary">Add Organization</button>
+        `;
+        modalBackdrop.classList.add('show'); modalBackdrop.setAttribute('aria-hidden','false');
+
+        document.getElementById('cancelModalOrg').addEventListener('click', closeModal);
+        document.getElementById('saveOrg').addEventListener('click', () => {
+          const name = document.getElementById('newOrgName').value.trim();
+          const head = document.getElementById('newOrgHead').value.trim();
+          const members = document.getElementById('newOrgMembers').value || '0';
+          if(!name){ alert('Organization name is required'); return; }
+          const tbody = document.querySelector('#orgTable tbody');
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${escapeHtml(name)}</td><td>${escapeHtml(head||'—')}</td><td>${escapeHtml(members)}</td><td>Active</td>`;
+          tbody.prepend(tr);
+          closeModal();
+          document.querySelectorAll('.menu-item').forEach(mi => { if(mi.dataset.section==='organizations') mi.click(); });
+        });
+
+        function closeModal(){
+          modalBackdrop.classList.remove('show'); modalBackdrop.setAttribute('aria-hidden','true');
+        }
+      }
+
+      addOrgBtn && addOrgBtn.addEventListener('click', openAddOrg);
+    })();
+
+    /*********************
+     * Documents table initial sample (already present)
+     *********************/
+
+    /*********************
+     * Small accessibility helpers: get active section on load
+     *********************/
+    (function(){
+      // Ensure menu item keyboard roles
+      document.querySelectorAll('.menu-item').forEach(item => {
+        item.setAttribute('role','button');
+        item.setAttribute('tabindex','0');
+      });
+    })();
+
+    /*********************
+     * Utility: close modals on Escape
+     *********************/
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape'){
+        const modal = document.getElementById('modalBackdrop');
+        if(modal && modal.classList.contains('show')) modal.classList.remove('show');
+      }
+    });
+  </script>
+</body>
+</html>

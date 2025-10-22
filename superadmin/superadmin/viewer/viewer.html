@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TransparaTech Viewer Dashboard</title>
+
+  <!-- Icons & Fonts -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="viewer.css" />
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar collapsed" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-group">
+          <h2 class="brand">TransparaTech</h2>
+          <p class="subtext">Viewer</p>
+        </div>
+
+        <button id="collapseBtn" class="collapse-btn" aria-expanded="false" aria-label="Toggle sidebar">
+          <i class="bx bx-chevrons-right"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-menu" role="navigation" aria-label="Main">
+        <button class="menu-item active" data-section="dashboard" type="button">
+          <i class="bx bxs-dashboard"></i><span>Dashboard</span>
+        </button>
+
+        <button class="menu-item" data-section="documents" type="button">
+          <i class="bx bxs-file-doc"></i><span>Documents</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="watermark">© TransparaTech</p>
+        <button class="signout-btn small" id="signoutBtn">
+          <i class="bx bx-log-out"></i><span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="left-actions">
+          <h1 class="page-title">Dashboard</h1>
+        </div>
+
+        <div class="center-actions">
+          <input type="text" id="globalSearch" placeholder="Search current section..." class="search-bar" />
+        </div>
+
+        <div class="right-actions">
+          <!-- PROFILE SECTION -->
+          <div class="account">
+  <img src="profile.jpg" alt="User" class="profile-img" id="profileIcon" />
+  <div class="account-dropdown" id="profileDropdown">
+    <div class="account-info">
+      <img src="profile.jpg" alt="User" />
+      <div class="details">
+        <span class="name">John Doe</span>
+        <span class="email">john.doe@example.com</span>
+        <span class="role">Superadmin</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <button id="logoutBtn">Log Out</button>
+  </div>
+</div>
+
+      </header>
+
+      <!-- DASHBOARD SECTION -->
+      <section id="dashboardSection" class="section">
+        <div class="section-header">
+          <h2 class="section-title">Dashboard Overview</h2>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Total Expenses</h3>
+            <p>₱565,000</p>
+          </div>
+          <div class="stat-card">
+            <h3>Total Budget</h3>
+            <p>₱800,000</p>
+          </div>
+          <div class="stat-card">
+            <h3>Remaining Budget</h3>
+            <p>₱235,000</p>
+          </div>
+        </div>
+
+        <div class="posts-container">
+          <h3 style="margin-bottom:8px">Recent Documents</h3>
+          <div class="post-card">
+            <strong>Annual Expense Statement</strong>
+            <p>Summary for university programs and events</p>
+          </div>
+          <div class="post-card" style="margin-top:10px">
+            <strong>Fund & Asset Turnover - Semester 1</strong>
+            <p>Detailed turnover report for departments</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS SECTION -->
+      <section id="documentsSection" class="section hidden">
+        <div class="section-header" style="align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <h2 class="section-title">Documents</h2>
+
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="docsSearch" placeholder="Search documents..." class="search-bar" style="width:240px;margin-left:8px" />
+            <div class="doc-filters" style="margin-left:8px">
+              <button id="filter-all" class="filter active">All</button>
+              <button id="filter-financial" class="filter">Financial Report</button>
+              <button id="filter-turnover" class="filter">Turnover</button>
+              <button id="filter-receipt" class="filter">Official Receipt</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="documents-list" id="documentsList">
+          <div class="doc-card" data-tag="financial">
+            <i class="bx bxs-file-pdf doc-icon"></i>
+            <div class="doc-content">
+              <span class="doc-title">Annual Expense Statement</span>
+              <span class="doc-desc"><br>Summary for university programs and events</span>
+              <span class="doc-meta"><br>01/15/2024 · 2.3 MB · PDF<br></span>
+               <span class="doc-type">Financial Report</span>
+            </div>
+            <div class="doc-actions">
+              <button class="view-btn"
+                      data-title="Annual Expense Statement"
+                      data-description="Summary for university programs and events"
+                      data-file="sample1.pdf">View</button>
+              <button class="download-btn" data-file="files/annual-expense-statement.pdf">Download</button>
+            </div>
+          </div>
+
+          <div class="doc-card" data-tag="turnover">
+            <i class="bx bxs-file-pdf doc-icon"></i>
+            <div class="doc-content">
+              <span class="doc-title">Fund & Asset Turnover - Semester 1</span>
+              <span class="doc-desc"><br>Detailed turnover report for departments</span>
+              <span class="doc-meta"><br>01/10/2024 · 1.1 MB · PDF<br></span>
+               <span class="doc-type">Turnover of Funds & Assets</span>
+            </div>
+            <div class="doc-actions">
+              <button class="view-btn"
+                      data-title="Fund & Asset Turnover - Semester 1"
+                      data-description="Detailed turnover report for departments"
+                      data-file="sample2.pdf">View</button>
+              <button class="download-btn" data-file="sample2.pdf">Download</button>
+            </div>
+          </div>
+
+          <div class="doc-card" data-tag="receipt">
+            <i class="bx bxs-file-pdf doc-icon"></i>
+            <div class="doc-content">
+              <span class="doc-title">Q3 Official Receipt File</span>
+              <span class="doc-desc"><br>All official receipts for third quarter budget</span>
+              <span class="doc-meta"><br>12/20/2023 · 1.8 MB · PDF<br></span>
+              <span class="doc-type">Official Receipt</span>
+            </div>
+            <div class="doc-actions">
+              <button class="view-btn"
+                      data-title="Q3 Official Receipt File"
+                      data-description="All official receipts for third quarter budget"
+                      data-file="sample3.pdf">View</button>
+              <button class="download-btn" data-file="sample3.pdf">Download</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 📄 VIEW MODAL -->
+  <div class="modal-overlay" id="documentModal" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Document Title</h3>
+        <button class="close-modal" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modalDescription">Document description goes here.</p>
+        <div class="file-preview">📄 File Preview (Coming Soon)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="viewer.js"></script>
+</body>
+</html>
